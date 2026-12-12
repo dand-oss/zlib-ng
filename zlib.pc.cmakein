@@ -11,5 +11,5 @@ Description: zlib-ng compression library
 Version: @ZLIB_FULL_VERSION@
 
 Requires:
-Libs: -L${libdir} -L${sharedlibdir} -lz@SUFFIX@
+Libs: -L${libdir} -L${sharedlibdir} -l@PC_ZLIB_LIB@
 Cflags: -I${includedir} @PKG_CONFIG_CFLAGS@
