@@ -1503,6 +1503,11 @@ if(WIN32)
 else()
     # On unix-like platforms the library is almost always called libz
     set_target_properties(${ZLIB_INSTALL_LIBRARIES} PROPERTIES OUTPUT_NAME z${SUFFIX})
+    # ASI: libz-asv.so.1 - a unique name and soname, so the loader can never
+    # hand our consumers the system libz.so.1 in its place
+    if(NOT DEFINED BUILD_SHARED_LIBS OR BUILD_SHARED_LIBS)
+        set_target_properties(zlib-ng PROPERTIES OUTPUT_NAME z${SUFFIX}-asv)
+    endif()
 endif()
 
 if(NOT DEFINED BUILD_SHARED_LIBS OR BUILD_SHARED_LIBS)
@@ -1593,6 +1598,18 @@ else()
 endif()
 
 set(ZLIB_PC ${CMAKE_CURRENT_BINARY_DIR}/zlib${SUFFIX}.pc)
+# ASI: the link name pkg-config hands out must be our library, never a
+# bare -lz that the linker resolves to the system libz
+if(WIN32)
+    set(PC_ZLIB_LIB zlib${SUFFIX})
+elseif(NOT DEFINED BUILD_SHARED_LIBS OR BUILD_SHARED_LIBS)
+    set(PC_ZLIB_LIB z${SUFFIX}-asv)
+else()
+    set(PC_ZLIB_LIB z${SUFFIX})
+endif()
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND DEFINED CMAKE_DEBUG_POSTFIX)
+    string(APPEND PC_ZLIB_LIB "${CMAKE_DEBUG_POSTFIX}")
+endif()
 if(WITH_GZFILEOP)
     set(PKG_CONFIG_CFLAGS "-DWITH_GZFILEOP")
 endif()
