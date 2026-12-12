@@ -1432,6 +1432,12 @@ else()
     set(ZLIB_INSTALL_LIBRARIES zlib-ng)
 endif()
 
+# ASI: a plain Debug build - uninstrumented consumers (Qt5's host tools,
+# say) load it too, and an ASan zlib aborts them
+foreach(_zlib_target ${ZLIB_INSTALL_LIBRARIES})
+    disable_sanitizers_for_target(${_zlib_target})
+endforeach()
+
 # INFO: Mimics official zlib CMake target
 # Generates ZLIB.cmake in case ZLIB_COMPAT=ON and always exports the CMake target ZLIB::ZLIB
 # In case ZLIB_COMPAT=OFF, the CMake target and file follows zlib-ng naming convention
