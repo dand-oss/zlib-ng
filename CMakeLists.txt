@@ -126,9 +126,11 @@ option(WITH_CODE_COVERAGE "Enable code coverage reporting" OFF)
 option(WITH_INFLATE_STRICT "Build with strict inflate distance checking" OFF)
 option(WITH_INFLATE_ALLOW_INVALID_DIST "Build with zero fill for inflate invalid distances" OFF)
 
-set(ZLIB_SYMBOL_PREFIX "" CACHE STRING "Give this prefix to all publicly exported symbols.
+# asv: prefix every export so our code can never bind to a system libz.so.1
+# loaded into the same process by system libraries (freetype, libpng, gtk)
+set(ZLIB_SYMBOL_PREFIX "asv_" CACHE STRING "Give this prefix to all publicly exported symbols.
 Useful when embedding into a larger library.
-Default is no prefix (empty prefix).")
+Default is asv_.")
 
 # Add multi-choice option
 set(WITH_SANITIZER OFF CACHE STRING "Enable sanitizer support")
